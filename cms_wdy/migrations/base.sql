@@ -16,7 +16,7 @@ SET time_zone = "+00:00";
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8 */;
+/*!40101 SET NAMES utf8mb4 */;
 
 --
 -- Database: `wdycms`
@@ -32,9 +32,9 @@ CREATE TABLE `admin` (
   `id` int(10) UNSIGNED NOT NULL,
   `name` varchar(50) DEFAULT NULL,
   `email` varchar(100) DEFAULT NULL,
-  `password` char(32) DEFAULT NULL,
+  `password` varchar(255) DEFAULT NULL,
   `last_login` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data for table `admin`
@@ -59,7 +59,7 @@ CREATE TABLE `blog` (
   `meta_description` mediumtext,
   `publish_date` datetime DEFAULT NULL,
   `status` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data for table `blog`
@@ -81,7 +81,7 @@ CREATE TABLE `faqs` (
   `answer` text NOT NULL,
   `status` int(11) NOT NULL DEFAULT '1',
   `position` int(11) NOT NULL DEFAULT '99'
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data for table `faqs`
@@ -102,7 +102,7 @@ CREATE TABLE `module_images` (
   `table_id` int(11) NOT NULL,
   `type` enum('FULL','LARGE','THUMB','SQUARE') NOT NULL,
   `groupings` varchar(250) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------
 
@@ -122,7 +122,7 @@ CREATE TABLE `page` (
   `position` int(10) UNSIGNED NOT NULL DEFAULT '99',
   `top_nav` tinyint(4) DEFAULT NULL,
   `footer_nav` tinyint(4) DEFAULT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data for table `page`
@@ -149,7 +149,7 @@ CREATE TABLE `settings` (
   `size` int(11) DEFAULT NULL,
   `table` varchar(25) DEFAULT NULL,
   `column` varchar(25) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data for table `settings`
@@ -170,7 +170,7 @@ CREATE TABLE `testimonials` (
   `content` text NOT NULL,
   `status` tinyint(4) NOT NULL,
   `position` int(11) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------
 
@@ -184,7 +184,7 @@ CREATE TABLE `url_rewrite` (
   `table_id` int(11) NOT NULL,
   `module` varchar(200) NOT NULL,
   `url` varchar(200) NOT NULL
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 --
 -- Dumping data for table `url_rewrite`
@@ -206,7 +206,7 @@ CREATE TABLE `web_forms` (
   `data` mediumtext,
   `html` tinyint(4) DEFAULT '0',
   `ts` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4;
 
 --
 -- Indexes for dumped tables

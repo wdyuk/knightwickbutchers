@@ -1,6 +1,7 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors','1');
+require_once __DIR__ . '/../stripe_http_client.php';
+configure_stripe_http_client();
+
 $shippingdetails = array_map("sanitize_sql_string",$_POST);
 $message = array();
 $preferredFulfilmentDate = isset($shippingdetails['delivery_collection_date']) ? trim($shippingdetails['delivery_collection_date']) : '';
@@ -158,9 +159,9 @@ $values = array(
 
 //Check if need to save the card and pay later
 if ($pre_auth_required) { 
-    \Stripe\Stripe::setApiKey(STRIPE_PRIVATE_KEY);
+    $stripe = new \Stripe\StripeClient(STRIPE_PRIVATE_KEY);
 
-    $customer = \Stripe\Customer::create([
+    $customer = $stripe->customers->create([
         'email' => $accountData['email']
     ]);
 
@@ -172,12 +173,9 @@ $thisorderid = table_insert('orders', $fields, $values);
 $thisorderdetails = table_fetch_row('orders', 'id="'.$thisorderid.'"');
 
 if ($pre_auth_required) { 
-
-    $stripe = new \Stripe\StripeClient(STRIPE_PRIVATE_KEY);
-
     $intent = $stripe->setupIntents->create([
         'customer' => $customer->id,
-        ['metadata' => ['order_id' => $thisorderid, 'website' => SITE_NAME]]
+        'metadata' => array('order_id' => $thisorderid, 'website' => SITE_NAME),
     ]);
 }
 

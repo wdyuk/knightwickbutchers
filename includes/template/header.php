@@ -27,12 +27,13 @@
     <div id="navbar-collapse" class="navbar-collapse collapse">
       <ul class="nav navbar-nav navbar-right">
         <li><a href="/">Home</a></li>
-        <li><a href="/#delivery" <?php if ($rewriteData['url'] != '/') { echo 'data-home-link="true"'; }; ?> data-nav-section="delivery">Delivery/Collection</a></li>
+		<?php $currentUrl = $rewriteData['url'] ?? ''; ?>
+        <li><a href="/#delivery" <?php if ($currentUrl != '/') { echo 'data-home-link="true"'; }; ?> data-nav-section="delivery">Delivery/Collection</a></li>
 <!--         <li><a href="#" data-nav-section="gallery">Gallery</a></li> -->
-        <li><a href="/#shop" <?php if ($rewriteData['url'] != '/') { echo 'data-home-link="true"'; }; ?> data-nav-section="shop">Shop</a></li>
+        <li><a href="/#shop" <?php if ($currentUrl != '/') { echo 'data-home-link="true"'; }; ?> data-nav-section="shop">Shop</a></li>
         <li><a href="/faqs">FAQs</a></li>
         <li><a href="/testimonials">Testimonials</a></li>
-        <li><a href="/#contact" <?php if ($rewriteData['url'] != '/') { echo 'data-home-link="true"'; }; ?> data-nav-section="contact">Contact Us</a></li>
+        <li><a href="/#contact" <?php if ($currentUrl != '/') { echo 'data-home-link="true"'; }; ?> data-nav-section="contact">Contact Us</a></li>
         <!-- <?php $parents = table_fetch_rows('page', 'status = 1 AND top_nav = 1 AND parent_id < 0', 'position ASC'); ?>
         <?php if(count($parents) > 0): ?>
         <?php foreach($parents as $key => $parent): ?>
@@ -57,7 +58,7 @@
           <div class="site-search-panel" id="site-search-panel">
             <form class="site-search-form" method="get" action="/search" role="search">
               <label class="sr-only" for="site-search">Search</label>
-              <input type="search" class="form-control site-search-input" id="site-search" name="q" value="<?php echo htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search products or info" />
+              <input type="search" class="form-control site-search-input" id="site-search" name="q" value="<?php echo htmlspecialchars($searchQuery ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Search products or info" />
               <button type="submit" class="btn btn-warning site-search-button">Search</button>
             </form>
           </div>

@@ -85,7 +85,7 @@
 				$collection = false;
 			    foreach ($cartItems as $item) {
 			    	$itemfulldetails = table_fetch_row('products','id="'.$item->sku.'"');
-			    	if ($itemfulldetails['collection'] == '1') {
+					if (($itemfulldetails['collection'] ?? '0') == '1') {
 			    	 	$collection = true;
 			    	}
 			    	$itemtotal = (($item->price + $item->tax) * $item->quantity);

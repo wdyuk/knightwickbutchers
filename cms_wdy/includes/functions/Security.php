@@ -180,7 +180,7 @@ class Security {
 		// Is the string an array?
 		if (is_array($str))
 		{
-			while (list($key) = each($str))
+			foreach (array_keys($str) as $key)
 			{
 				$str[$key] = $this->xss_clean($str[$key]);
 			}

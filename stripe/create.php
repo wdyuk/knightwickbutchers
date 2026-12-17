@@ -1,10 +1,10 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors',1);
 require __DIR__.'/../cms_wdy/application.php';
 require __DIR__.'/../vendor/autoload.php';
+require_once __DIR__ . '/../includes/stripe_http_client.php';
+configure_stripe_http_client();
 
-\Stripe\Stripe::setApiKey(STRIPE_PRIVATE_KEY);
+$stripe = new \Stripe\StripeClient(STRIPE_PRIVATE_KEY);
 
 header('Content-Type: application/json');
 
@@ -17,7 +17,7 @@ try {
   $order = table_fetch_row('orders','id="'.$json_obj->id.'"');
   $amount = ($order['total'] * 100);
 
-  $paymentIntent = \Stripe\PaymentIntent::create([
+  $paymentIntent = $stripe->paymentIntents->create([
     'amount' => $amount,
     'currency' => 'gbp'
   ]);
@@ -28,7 +28,7 @@ try {
 
   echo json_encode($output);
 
-} catch (Error $e) {
+} catch (Throwable $e) {
 
   http_response_code(500);
   echo json_encode(['error' => $e->getMessage()]);

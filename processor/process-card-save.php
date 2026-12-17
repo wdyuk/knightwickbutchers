@@ -12,6 +12,11 @@ require '../cms_wdy/application.php';
 $json_str = file_get_contents('php://input');
 $params = json_decode($json_str, true);
 
+if (!is_array($params) || empty($params['orderid'])) {
+    echo json_encode(array('status' => 'failed', 'message' => 'Invalid payment request.'));
+    exit();
+}
+
 $order = table_fetch_row('orders','status = "PENDING" AND id = '.$params['orderid'].'');
 
 if (!$order) {
@@ -36,7 +41,13 @@ $cartTotalItems = $cart->totalItems();
 $response = ['status' => 'failed'];
 if (!isset($params['collect'])) {
     //do payment
-    $alreadySubmitted = table_fetch_row('orders','stripe_setup_intent="'.$params['paymentSetup']['id'].'"');
+    $setupIntent = isset($params['setupIntent']) && is_array($params['setupIntent']) ? $params['setupIntent'] : null;
+    if (empty($setupIntent['id']) || empty($setupIntent['payment_method'])) {
+        echo json_encode(array('status' => 'failed', 'message' => 'Missing payment setup confirmation.'));
+        exit();
+    }
+
+    $alreadySubmitted = table_fetch_row('orders','stripe_setup_intent="'.$setupIntent['id'].'"');
 
     if ($alreadySubmitted) {
         // echo '<h2>Sorry, there has been a problem processing your payment</h2>';
@@ -48,8 +59,8 @@ if (!isset($params['collect'])) {
     
         $websitetoken = generateRandomToken();
 
-        $paymentIntentId = $params['setupIntent']['id'];
-        $paymentMethodId = $params['setupIntent']['payment_method'];
+        $paymentIntentId = $setupIntent['id'];
+        $paymentMethodId = $setupIntent['payment_method'];
         
         $fields = array(
             'customer_comments',

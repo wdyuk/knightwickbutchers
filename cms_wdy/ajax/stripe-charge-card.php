@@ -1,9 +1,8 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors',1);
-
 require 'init.php';
 require_once("../../vendor/autoload.php");
+require_once dirname(__DIR__, 2) . '/includes/stripe_http_client.php';
+configure_stripe_http_client();
 
 $params = $_POST;
 
@@ -22,6 +21,8 @@ if (isset($params['order_id'])) {
         $stripe = new \Stripe\StripeClient(
           STRIPE_PRIVATE_KEY
         );
+
+        $now = date('Y-m-d H:i:s');
         
         $total_for_stripe = $thisorder['total'] * 100;
 
@@ -152,7 +153,7 @@ if (isset($params['order_id'])) {
           // Error code will be authentication_required if authentication is needed
           $error_code = $e->getError()->code;
           $payment_intent_id = $e->getError()->payment_intent->id;
-          $payment_intent = \Stripe\PaymentIntent::retrieve($payment_intent_id);
+          $payment_intent = $stripe->paymentIntents->retrieve($payment_intent_id);
 
           $response = ['status' => 'failed', 'message' => 'Not charged - There was an error '.$error_code, 'data' => $payment_intent, 'payment_intent_id' => $payment_intent_id];
         }

@@ -1,6 +1,9 @@
 <?php
 
 $categories = table_fetch_rows('categories', 'status = 1 AND homepage = 1 AND parent_id = -1', 'position ASC');
+$catcount = 0;
+$totalcount = 0;
+$totalcats = count($categories);
                     
 ?>
 <section class="probootstrap-section-bg overlay" style="background-image: url(assets/theme/img/banners/our_products_bg_2.jpg);" data-stellar-background-ratio="0.5" data-section="shop" id="shop">
@@ -24,6 +27,8 @@ $categories = table_fetch_rows('categories', 'status = 1 AND homepage = 1 AND pa
           <?php
         
             foreach ($categories as $category) { 
+			  $catcount++;
+			  $totalcount++;
               $path = get_image('category/' . $category['id']);
               if (!$path) {
                 $path = '/assets/theme/img/placeholder.jpg';

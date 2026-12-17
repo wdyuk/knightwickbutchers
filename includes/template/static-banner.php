@@ -1,5 +1,7 @@
 <?php
 $nobanner = 0;
+$no_dbanner = 0;
+$no_mbanner = 0;
 $desktop_banner = get_image('page/'.$pageData['id'].'-large-banner');
 $mobile_banner = get_image('page/'.$pageData['id'].'-mobile-banner');
 if(!$mobile_banner){

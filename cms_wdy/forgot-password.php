@@ -31,10 +31,10 @@
 					$messages[] = 'Invalid email, email is not registered.';
 				} else {
 					$messages[] = 'Email sent successfully to your account.';
-					$password = random_word(6);
+					$password = bin2hex(random_bytes(12));
 					
 					$fields = array('password');
-					$values = array('password' => md5($password));
+					$values = array('password' => password_hash($password, PASSWORD_DEFAULT));
 					$where = sprintf('id = %d', $admin['id']);
 					table_update(TBL_ADMIN, $fields, $values, $where);
 					
@@ -44,9 +44,9 @@
 					
 					$message = "<p>Email: {$email}<br>
 						Password: {$password}</p>";
-				}
 
-				send_smtp_simple_email($to, $from, $subject, $message);
+					send_smtp_simple_email($to, $from, $subject, $message);
+				}
 			}
 		}
 	}
@@ -67,7 +67,7 @@
 		    	<div class="row">
 		            <div class="col-md-4 offset-md-4">
 
-			        	<form id="login-form" class="form" method="post" action="login.php">
+			        <form id="login-form" class="form" method="post" action="forgot-password.php">
 			                <div class="logo-container-large">
 			                   <a href="<?php echo ADMIN_URL; ?>/"><img src="resources/images/wdy-logo.png" class="img-responsive"/></a>
 			                </div>

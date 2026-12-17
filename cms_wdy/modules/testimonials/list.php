@@ -11,11 +11,6 @@
 	$total_pages = ceil($total_rows / $limit);
 	
 	$rows = table_fetch_rows('testimonials', '', 'position ASC', ($page-1) * $limit, $limit);
-    foreach($rows as $key => $row) {
-        
-        $row['type'] = $type;
-        $rows[$key] = $row;
-    }
 ?>
 
 <table class="list">

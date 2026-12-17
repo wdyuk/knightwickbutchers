@@ -6,18 +6,20 @@
     $messages = [];
     $errors = [];
     $table_id = get_id();
+    $data = array();
+    $imageCount = 0;
     if(isset($_POST['save']))
     {
 
         $fields = array('SKU','name','description','meta_description','type','price','price_per_kg','weights_grams','stock','stock_level','max_purchase','status');
-        if (strlen($_POST['price']) == 0) {
+        if (strlen($_POST['price'] ?? '') == 0) {
             $_POST['price'] = NULL;
         }
-        if (strlen($_POST['price_per_kg']) == 0) {
+        if (strlen($_POST['price_per_kg'] ?? '') == 0) {
             $_POST['price_per_kg'] = NULL;
         }
         if (strlen($_POST['SKU']) > 0) {
-            if($_POST['stock'] == 1 && strlen($_POST['stock_level']) == 0) {
+            if(($_POST['stock'] ?? 0) == 1 && strlen($_POST['stock_level'] ?? '') == 0) {
                 $_POST['stock_level'] = 1;
             }
 
@@ -162,7 +164,7 @@
 
         <tr>
             <td valign="top">Meta Description:</td>
-            <td><textarea class="form-control" cols="50" rows="3" name="meta_description" id="meta_description"><?php echo stripslashes($data['meta_description']); ?></textarea></td>
+            <td><textarea class="form-control" cols="50" rows="3" name="meta_description" id="meta_description"><?php echo stripslashes($data['meta_description'] ?? ''); ?></textarea></td>
         </tr>
 
         <tr>

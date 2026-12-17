@@ -4,14 +4,20 @@
     * and open the template in the editor.
     */
     $messages = array();
+    $data = array();
     
-    $table_id = get_id();
+    $table_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+    if ($table_id === false || $table_id === null) {
+        $table_id = 0;
+    }
     
     if(isset($_POST['save']))
     {
         $fields = array('parent_id','menu_title', 'page_title','h1_title', 'content', 'content_2','meta_keywords', 'meta_description', 'target', 'status','top_nav','footer_nav');
         
-        if($_POST['id'] == 0) 
+        $page_id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+
+        if ($page_id === false || $page_id === null)
         {
             $table_id = table_insert('page', $fields, $_POST);
             $messages[] = 'Saved successfully.';
@@ -19,7 +25,8 @@
         }
         else 
         {
-            table_update('page', $fields, $_POST, 'id=' . get_id());
+            $table_id = $page_id;
+            table_update('page', $fields, $_POST, 'id = ' . $page_id);
             $messages[] = 'Saved successfully.';
         }  
         

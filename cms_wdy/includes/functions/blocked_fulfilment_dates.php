@@ -16,9 +16,9 @@ function blocked_fulfilment_dates_table_exists()
     }
 
     try {
-        $stmt = $conn->prepare('SHOW TABLES LIKE :table_name');
+        $stmt = $conn->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = :table_name');
         $stmt->execute(array(':table_name' => blocked_fulfilment_dates_table_name()));
-        $exists = ($stmt->fetchColumn() !== false);
+        $exists = ((int) $stmt->fetchColumn() > 0);
     } catch (PDOException $e) {
         $exists = false;
     }

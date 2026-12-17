@@ -5,7 +5,7 @@
 		$fields = array('name');
 		if (strlen($_POST['password']) > 0) {
 			$fields[] = 'password';
-			$_POST['password'] = md5($_POST['password']);
+			$_POST['password'] = password_hash($_POST['password'], PASSWORD_DEFAULT);
 		}
 		
 		$where = sprintf('id = %d', get_id());

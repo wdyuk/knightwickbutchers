@@ -150,39 +150,6 @@ if ($accountData['contactpost'] == 0) {
 						<input type="text" name="mobile_number" value="<?= $accountData['mobile_number']; ?>" size="50"  class="form-control">
 					</div>
 				</div>
-				<!-- <div class="col-md-6 col-sm-12">
-					<div class="form-group">
-						<label for="dobday">Date of Birth:</label><em>*</em><br>
-						<select name="dobday" size="1" required>
-						<?php/* $dateparts = explode('-',$accountData['dob']);
-							for ($i=1; $i <= 31; $i++) {
-								$day = str_pad($i,2,'0',STR_PAD_LEFT);
-								?>
-								<option value="<?= $day; ?>" <?= ($dateparts[2] == $day) ? 'selected="selected"' : ''; ?>><?= $day; ?></option>
-								<?php
-							};
-						?>
-						</select> - <select name="dobmonth" size="1" required>
-						<?php
-						for ($i=1; $i <= 12; $i++) {
-								$month = str_pad($i,2,'0',STR_PAD_LEFT);
-								?>
-								<option value="<?= $month; ?>" <?= ($dateparts[1] == $month) ? 'selected="selected"' : ''; ?>><?= $month; ?></option>
-								<?php
-							}; ?>
-						></select> -
-						<select name="dobyear" size="1" required><option value="<?= $accountData['']; ?>" selected></option>
-						<?php
-						if ($accountData['membership'] == 4) { $datefrom = date('Y'); $dateto = (date('Y') - 16); } else { $datefrom = (date('Y') - 17); $dateto = (date('Y') - 100); };
-						 for ($i=$datefrom; $i >= $dateto; $i--) {  ?>
-
-							<option value="<?= $i; ?>" <?= ($dateparts[0] == $i) ? 'selected="selected"' : ''; ?>><?= $i ;?></option>
-						<?php
-
-						}; */?>
-						</select>
-					</div>
-				</div> -->
 				<div class="col-md-6 col-sm-12">
 					<div class="form-group">
 						<label for="contactemail">Contact me by:</label><div class="inputdiv"><input type="checkbox" name="contactemail" value="1" <?= ($accountData['contactemail'] == 1) ? 'checked="checked"' : ''; ?> style="width:1.2em;">Email <!-- <input type="checkbox" name="contactsms" value="1" <?=  ($accountData['contactsms'] == 1) ? 'checked="checked"' : ''; ?> style="width:1.2em;">Text <input type="checkbox" name="contactpost" value="1" <?= ($accountData['contactpost'] == 1) ? 'checked="checked"' : ''; ?> style="width:1.2em;">Post--></div>

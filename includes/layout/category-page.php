@@ -79,12 +79,28 @@
           } else {
             $type = 'product';
           }
+          // Category rows and product rows share this listing.  Normalise the
+          // optional product-only fields before rendering so category cards do
+          // not generate PHP 8 warnings/deprecations.
+          $prodData += array(
+            'description' => '',
+            'price' => 0,
+            'price_per_kg' => '',
+            'stock' => 0,
+            'stock_level' => 0,
+            'type' => 'item',
+          );
+          $prodData['price'] = is_numeric($prodData['price']) ? (float) $prodData['price'] : 0.0;
+          $pricePerKg = is_numeric($prodData['price_per_kg']) ? (float) $prodData['price_per_kg'] : 0.0;
+          $prodData['stock'] = (int) $prodData['stock'];
+          $prodData['stock_level'] = (int) $prodData['stock_level'];
           $path = get_image($type.'/' . $prodData['id']);
           if (!$path) {
             $path = '/assets/theme/img/placeholder.jpg';
           }
           $path .= '?v='.date('Y-m');
           $description = $prodData['description'];
+		  $productType = $type === 'category' ? 'category' : $prodData['type'];
 
           ?>
 
@@ -99,12 +115,12 @@
               </div>
               
                       
-                <?php if ($prodData['type'] == 'item') { ?>
+				<?php if ($productType == 'item') { ?>
                   <div class="panel-body">
                     <h3><?php echo $prodData['name']; ?></h3>
                     <p class="price pb-0 mb-0">&pound;<?php echo number_format($prodData['price'],2); ?> each</p>
-                    <?php if (strlen($prodData['price_per_kg']) > 0 && $prodData['price_per_kg'] > 0) { ?>
-                      <small class="price">(&pound;<?= number_format($prodData['price_per_kg'],2); ?> per kg)</small>
+                    <?php if ($pricePerKg > 0) { ?>
+                      <small class="price">(&pound;<?= number_format($pricePerKg,2); ?> per kg)</small>
                     <?php } ?>
                     
                   
@@ -123,12 +139,12 @@
                   </div>
                 
                
-                <?php } elseif ($prodData['type'] == 'totalweight') { ?>
+				<?php } elseif ($productType == 'totalweight') { ?>
                   <div class="panel-body">
                     <h3><?php echo $prodData['name']; ?></h3>
                    
-                    <?php if (strlen($prodData['price_per_kg']) > 0 && $prodData['price_per_kg'] > 0) { ?>
-                      <p class="price">&pound;<?= number_format($prodData['price_per_kg'],2); ?> per kg</p>
+                    <?php if ($pricePerKg > 0) { ?>
+                      <p class="price">&pound;<?= number_format($pricePerKg,2); ?> per kg</p>
                     <?php } ?>
                     <?php // echo  '<div class="mt-2">'.$description.'</div>'; ?> 
                   </div>
@@ -155,8 +171,8 @@
                       <p class="price pb-0 mb-0">From £<?= number_format($prod_weights[0]['pack_price'],2); ?></p>
                       
       
-                      <?php if (strlen($prodData['price_per_kg']) > 0 && $prodData['price_per_kg'] > 0) { ?>
-                        <small class="price">(&pound;<?= number_format($prodData['price_per_kg'],2); ?> per kg)</small>
+                      <?php if ($pricePerKg > 0) { ?>
+                        <small class="price">(&pound;<?= number_format($pricePerKg,2); ?> per kg)</small>
                       <?php } 
                       }  else { ?>
                         

@@ -269,7 +269,7 @@
             <td valign="top"><?= htmlentities($row['updated_at']); ?></td>
             <td valign="top"><?= htmlentities($row['status']); ?></td>
             <td valign="top"><?= htmlentities($row['order_status']); ?></td>
-            <td valign="top"><?= htmlentities($row['delivery_collection_date']); ?></td>
+            <td valign="top"><?= htmlentities((string) ($row['delivery_collection_date'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>
             <td valign="top">
                 <a href="ajax/generate-order-pdf.php?id=<?= $id; ?>" class="btn btn-sm btn-danger order-pdf-button" target="_blank" rel="noopener noreferrer" title="Generate PDF">
                     <i class="fas fa-file-pdf"></i> Generate

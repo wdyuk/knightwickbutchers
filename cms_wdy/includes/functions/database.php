@@ -1,5 +1,15 @@
 <?php
 
+function database_log_sql($sql, $filename)
+{
+    if (function_exists('console_sql_log')) {
+        console_sql_log($sql, $filename);
+        return;
+    }
+
+    error_log($filename . ': ' . $sql);
+}
+
 function table_row_count($table, $where = '')
 {
     global $conn;
@@ -130,7 +140,7 @@ function table_update_sql($sql)
     catch(PDOException $e) 
     {
         echo 'EXECUTE SQL ERROR: ' . $e->getMessage();
-		console_sql_log($sql, 'sql-update-sql.txt');
+		database_log_sql($sql, 'sql-update-sql.txt');
 		exit();
     }
 }
@@ -149,7 +159,7 @@ function table_insert_sql($sql)
     catch(PDOException $e) 
     {
         echo 'EXECUTE SQL ERROR: ' . $e->getMessage();
-		console_sql_log($sql, 'sql-insert-sql.txt');
+		database_log_sql($sql, 'sql-insert-sql.txt');
 		exit();
     }
 }
@@ -248,7 +258,7 @@ function table_insert($table, $fields, $values)
     {
         echo 'INSERT ERROR: ' . $e->getMessage();
         print_r($sql);
-		console_sql_log($sql, 'sql-insert.txt');
+		database_log_sql($sql, 'sql-insert.txt');
 		exit();
     }
     
@@ -259,6 +269,14 @@ function table_insert($table, $fields, $values)
 function table_update($table, $fields, $values, $where)
 {
     global $conn;
+
+    // Do not send an incomplete WHERE condition (for example, `id=`) to
+    // MySQL. Invalid/missing form IDs must fail safely rather than producing
+    // a visible SQL syntax error or risking an unqualified update.
+    $where = trim((string) $where);
+    if ($where === '' || preg_match('/(?:=|<>|!=|<=|>=|<|>)\s*$/', $where)) {
+        return false;
+    }
     
     $table_fields = get_table_fields($table);
 
@@ -274,6 +292,10 @@ function table_update($table, $fields, $values, $where)
         }
     }
 
+    if (empty($field_params)) {
+        return false;
+    }
+
     $sql = sprintf('UPDATE %s SET %s WHERE %s', $table, implode(', ', $field_params), $where);
 
     try 
@@ -287,7 +309,7 @@ function table_update($table, $fields, $values, $where)
     {
         echo 'UPDATE ERROR: ' . $e->getMessage();
         print_r($sql);
-		console_sql_log($sql, 'sql-update.txt');
+		database_log_sql($sql, 'sql-update.txt');
 		exit();
     }
 }
@@ -296,6 +318,11 @@ function table_update($table, $fields, $values, $where)
 function table_delete_row($table, $where)
 {
     global $conn;
+
+    $where = trim((string) $where);
+    if ($where === '' || preg_match('/(?:=|<>|!=|<=|>=|<|>)\s*$/', $where)) {
+        return false;
+    }
     
     $sql = sprintf('DELETE FROM %s WHERE %s', $table, $where);
 

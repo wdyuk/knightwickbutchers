@@ -3,7 +3,7 @@
 	$messages = array();
 	if (isset($_POST['save'])) {
 		$email = $_POST['email'];
-		$_POST['password'] = md5($_POST['password']);
+		$_POST['password'] = password_hash($_POST['password'], PASSWORD_DEFAULT);
 		
 		if (admin_exists($email)) {		
 			$messages[] = 'Email is already registered.';

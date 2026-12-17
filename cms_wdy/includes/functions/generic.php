@@ -74,13 +74,13 @@ function show_rows($rows, $table, $fields, $operations = array('edit', 'delete')
     	
 		foreach ($fields as $field) {
 			if ($field == 'date') {
-				printf('<td valign="top">%s</td>', date('d-m-Y', strtotime($row[$field])));
+				printf('<td valign="top">%s</td>', date('d-m-Y', strtotime($row[$field] ?? '')));
 			} else {
                     if($showHtml) {
-                        printf('<td valign="top">%s</td>', htmlentities($row[$field]));
+                        printf('<td valign="top">%s</td>', htmlentities((string) ($row[$field] ?? ''), ENT_QUOTES, 'UTF-8'));
                     }
                     else {
-                        printf('<td valign="top">%s</td>', $row[$field]);
+                        printf('<td valign="top">%s</td>', $row[$field] ?? '');
                     }
 			}
 		}
@@ -103,13 +103,12 @@ function make_get_url($params)
 
 function get_id()
 {
-	if (isset($_GET['id'])) {
-		$id = $_GET['id'];
-	} elseif (isset($_POST['id'])) {
-		$id = $_POST['id'];
-	}
-	
-	return $id;
+	// A submitted form must take precedence over the query string. This avoids
+	// an empty `?id=` value generating invalid SQL such as `WHERE id=`.
+	$value = $_POST['id'] ?? $_GET['id'] ?? 0;
+	$id = filter_var($value, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+
+	return ($id === false) ? 0 : $id;
 }
 
 function show_pagination($total_pages, $current_page)

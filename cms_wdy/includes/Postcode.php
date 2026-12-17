@@ -5,10 +5,13 @@
     class Postcode{
         
         public function lookup($postcode){
-            $jsonurl = "https://api.postcodes.io/postcodes/".$postcode;
+            $jsonurl = "https://api.postcodes.io/postcodes/".rawurlencode($postcode);
             $json = $this->request($jsonurl);
+            if (!is_string($json)) {
+                return false;
+            }
             $decoded = json_decode($json);
-            if($decoded->status == 200){
+            if(is_object($decoded) && isset($decoded->status) && $decoded->status == 200){
                 return $decoded->result;
             }
             else{
@@ -18,19 +21,9 @@
         }
         public function bulkLookup($postcodes){
             $data_string = json_encode(array('postcodes' => $postcodes));
-            $ch = curl_init('https://api.postcodes.io/postcodes');
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                    'Content-Type: application/json',
-                    'Content-Length: ' . strlen($data_string))
-            );
-            
-            $result = curl_exec($ch);
-            curl_close($ch);
+            $result = $this->request('https://api.postcodes.io/postcodes', 'POST', $data_string);
             $decoded = json_decode($result);
-            if($decoded->status == 200){
+            if(is_object($decoded) && isset($decoded->status) && $decoded->status == 200){
                 return $decoded->result;
             }
             else{
@@ -53,20 +46,9 @@
         }
         public function bulkReverseGeocoding($geolocations){
             $data_string = json_encode(array('geolocations' => $geolocations));
-            
-            $ch = curl_init('https://api.postcodes.io/postcodes');
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $data_string);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-                    'Content-Type: application/json',
-                    'Content-Length: ' . strlen($data_string))
-            );
-            
-            $result = curl_exec($ch);
-            curl_close($ch);
+            $result = $this->request('https://api.postcodes.io/postcodes', 'POST', $data_string);
             $decoded = json_decode($result);
-            if($decoded->status == 200){
+            if(is_object($decoded) && isset($decoded->status) && $decoded->status == 200){
                 return $decoded->result;
             }
             else{
@@ -226,17 +208,43 @@
                 return $miles;
             }   
         }
-        public function request($jsonurl){
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, str_replace(' ', '%20', $jsonurl));
-            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-              'Content-Type: application/json',
-            ]);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            $response = curl_exec($ch);
-            curl_close($ch);
-            return $response;
+        public function request($jsonurl, $method = 'GET', $body = null){
+            $jsonurl = str_replace(' ', '%20', $jsonurl);
+
+            if (function_exists('curl_init')) {
+                $ch = curl_init();
+                curl_setopt($ch, CURLOPT_URL, $jsonurl);
+                curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+
+                if ($body !== null) {
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
+                }
+
+                $response = curl_exec($ch);
+                curl_close($ch);
+
+                return $response;
+            }
+
+            // cURL is not installed on every shared PHP host. HTTPS streams
+            // provide the same read-only API access used by checkout.
+            $httpOptions = array(
+                'method' => $method,
+                'header' => "Content-Type: application/json\r\nAccept: application/json\r\n",
+                'timeout' => 10,
+                'ignore_errors' => true,
+            );
+            if ($body !== null) {
+                $httpOptions['content'] = $body;
+            }
+
+            $context = stream_context_create(array('http' => $httpOptions));
+            $response = @file_get_contents($jsonurl, false, $context);
+
+            return ($response === false) ? null : $response;
         }
     }
 ?>

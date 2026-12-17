@@ -1,4 +1,7 @@
-<?php 
+<?php
+require_once dirname(__DIR__, 3) . '/includes/stripe_http_client.php';
+configure_stripe_http_client();
+
 $messages = array();
     
     $table_id = get_id();
@@ -14,8 +17,6 @@ $messages = array();
                 array_push($fields, 'voucher_code','voucher_discount','voucher_percentage','total');
                 $voucher_discount = (float) $_POST['voucher_discount'];
 
-                var_dump($voucher_discount);
-                var_dump($_POST['total']);
                 if (isset($check['voucher_discount']) && is_numeric($check['voucher_discount'])) {
                     if ( $voucher_discount > $check['voucher_discount'] ) {
                         $_POST['total'] = ($check['total'] - $voucher_discount);
@@ -25,7 +26,6 @@ $messages = array();
                 } else {
                     $_POST['total'] = ($check['total'] - $voucher_discount);
                 }
-                var_dump($_POST['total']);
                 $_POST['comments'] .= "<br>Amended discount to £".$voucher_discount.' on '.date('d/m/Y H:i');
                 if (isset($check['voucher_code'])) {
                      $_POST['comments'] .= "<br>Old Voucher Code was ".$check['voucher_code'];
@@ -65,33 +65,43 @@ $messages = array();
 
     }
 
+    $payment_method = null;
+
     if(!empty($table_id)) {
         $thisorder = table_fetch_row('orders','id="'.$table_id.'"');
-        if (isset($thisorder['delivery_collection_date']) && strlen($thisorder['delivery_collection_date']) > 0) {
+        if (!$thisorder) {
+            redirect('control-panel.php?module=orders&action=list');
+        }
+        if ($thisorder && isset($thisorder['delivery_collection_date']) && strlen($thisorder['delivery_collection_date']) > 0) {
             $date = explode('-',$thisorder['delivery_collection_date']);
             $thisorder['delivery_collection_date'] = $date[2].'/'.$date[1].'/'.$date[0];
         }
-        if ((isset($thisorder['status']) && $thisorder['status'] == "CARD AUTHORISED")) {
-
-            $stripe = new \Stripe\StripeClient(
-              STRIPE_PRIVATE_KEY
-            );
-            $paymentmethods = $stripe->paymentMethods->all([
-              'customer' => $thisorder['stripe_customer_id'],
-              'type' => 'card',
-            ]);
-            
-            
+        if ($thisorder && isset($thisorder['status']) && $thisorder['status'] == "CARD AUTHORISED") {
+            try {
+                $stripe = new \Stripe\StripeClient(STRIPE_PRIVATE_KEY);
+                $paymentmethods = $stripe->paymentMethods->all(array(
+                    'customer' => $thisorder['stripe_customer_id'],
+                    'type' => 'card',
+                ));
+                if (!empty($paymentmethods->data)) {
+                    $payment_method = $paymentmethods->data[0];
+                } else {
+                    $messages[] = 'No saved payment card is available for this order.';
+                }
+            } catch (Throwable $e) {
+                $messages[] = 'The order loaded, but its saved payment card could not be retrieved from Stripe.';
+            }
         }
 
     }
-$thisorderitems = table_fetch_rows('order_items','order_id="'.$table_id.'"');
+$thisorder = isset($thisorder) && is_array($thisorder) ? $thisorder : array();
+$thisorderitems = !empty($table_id) ? table_fetch_rows('order_items','order_id="'.$table_id.'"') : array();
 
 ?>
 <form class="validate-form" method="post" enctype="multipart/form-data">
 <input type="hidden" name="id" value="<?php echo isset($thisorder['id']) ? $thisorder['id'] : 0 ; ?>" />
     <div class="row">
-        <div class="col-12"><h2>Order Details: #<?= $thisorder['id']; ?></h2></div>
+        <div class="col-12"><h2>Order Details: #<?= isset($thisorder['id']) ? $thisorder['id'] : ''; ?></h2></div>
     </div> 
     <div class="row">
         <div class="col-12">
@@ -147,10 +157,10 @@ $thisorderitems = table_fetch_rows('order_items','order_id="'.$table_id.'"');
                 } ?>
             <tr><th></th><th></th><th></th><th>Grand Total</th></tr>
             <tr><td></td><td></td><td></td><td>&pound;<span id="grand_total"><?= number_format($total,2); ?></span></td></tr>
-            <?php if ((isset($thisorder['status']) && $thisorder['status'] == "CARD AUTHORISED")) { ?>
+            <?php if ((isset($thisorder['status']) && $thisorder['status'] == "CARD AUTHORISED") && $payment_method !== null) { ?>
                  <tr><td></td><td></td>
                     <th>Card to charge:</th>
-                    <td><?= strtoupper($paymentmethods->data[0]['card']['brand']);?> ....<?= $paymentmethods->data[0]['card']['last4']; ?> EXP <?= str_pad($paymentmethods->data[0]['card']['exp_month'],2,"0", STR_PAD_LEFT);?>/<?= $paymentmethods->data[0]['card']['exp_year'];?></td>
+                    <td><?= strtoupper($payment_method['card']['brand']);?> ....<?= $payment_method['card']['last4']; ?> EXP <?= str_pad($payment_method['card']['exp_month'],2,"0", STR_PAD_LEFT);?>/<?= $payment_method['card']['exp_year'];?></td>
                 </tr>
                 <tr>
                     <td></td><td></td>
@@ -211,11 +221,11 @@ $thisorderitems = table_fetch_rows('order_items','order_id="'.$table_id.'"');
                             <option value="PENDING" <?php echo (isset($thisorder['status']) && $thisorder['status'] == "PENDING") ? 'selected="selected"' : ''; ?> >PENDING</option>
                         </select>
                     </td>
-                    <td><?= $thisorder['stripe_customer_id'] ;?></td>
-                    <td><?= $thisorder['stripe_setup_intent'] ;?></td>
-                    <td><?= $thisorder['stripe_payment_intent'] ;?></td>
-                    <td><?= $thisorder['stripe_payment_method'] ;?></td>
-                    <td><?php if(strlen($thisorder['stripe_error']) > 0) { echo $thisorder['stripe_error']; } else { echo '--NONE--'; } ;?></td><td><?= date('d/m/Y H:i:s', strtotime($thisorder['created_at'])) ;?>
+                    <td><?= $thisorder['stripe_customer_id'] ?? '';?></td>
+                    <td><?= $thisorder['stripe_setup_intent'] ?? '';?></td>
+                    <td><?= $thisorder['stripe_payment_intent'] ?? '';?></td>
+                    <td><?= $thisorder['stripe_payment_method'] ?? '';?></td>
+                    <td><?php if(strlen($thisorder['stripe_error'] ?? '') > 0) { echo $thisorder['stripe_error']; } else { echo '--NONE--'; } ;?></td><td><?= isset($thisorder['created_at']) ? date('d/m/Y H:i:s', strtotime($thisorder['created_at'])) : ''; ?>
                     </td>
                 </tr>
             </table>

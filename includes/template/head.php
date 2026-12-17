@@ -1,9 +1,10 @@
+<?php $pageMeta = isset($pageData) && is_array($pageData) ? $pageData : array(); ?>
 <head>
 	<meta charset="utf-8">
-	<title><?= SITE_NAME;?> | <?php echo $pageData['title']; ?></title>
+	<title><?= SITE_NAME;?> | <?php echo $pageMeta['title'] ?? $pageMeta['page_title'] ?? ''; ?></title>
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta name="keywords" content="<?php echo $pageData['meta_keywords']; ?>" />
-	<meta name="description" content="<?php echo $pageData['meta_description']; ?>">
+	<meta name="keywords" content="<?php echo $pageMeta['meta_keywords'] ?? ''; ?>" />
+	<meta name="description" content="<?php echo $pageMeta['meta_description'] ?? ''; ?>">
   <meta name="google-site-verification" content="<?= GOOGLE_SITE_VERIFICATION; ?>" />
 	<link href="https://fonts.googleapis.com/css?family=Open+Sans:400,700|Pinyon+Script" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles-merged.css">

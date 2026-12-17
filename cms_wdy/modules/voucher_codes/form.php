@@ -6,6 +6,7 @@
     */
     $messages = array();
     $errors = array();
+    $check = false;
     
     $table_id = get_id();
     
@@ -45,9 +46,8 @@
             if($_POST['id'] == 0) 
             {
 
-                table_insert('voucher_codes', $fields, $_POST);
+                $table_id = table_insert('voucher_codes', $fields, $_POST);
                 $messages[] = 'Saved successfully.';
-                $table_id = mysqli_insert_id($db);
             }
             else 
             {

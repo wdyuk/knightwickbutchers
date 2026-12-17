@@ -5,6 +5,8 @@
     */
     $messages = array();
     $table_id = get_id();
+    $imageCount = 0;
+    $data = array();
     if(isset($_POST['save']))
     {
 

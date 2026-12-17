@@ -32,7 +32,7 @@
               <div class="probootstrap-slider-text text-center probootstrap-animate probootstrap-heading">
                 <h1 class="primary-heading"><?= $slide['heading_line_1']; ?></h1>
                 <h3 class="secondary-heading"><?= $slide['heading_line_2']; ?></h3>
-                <p class="sub-heading"><?= $slide['content']; ?></p><p><a href="<?= $slide['url_link']?>" class="btn btn-warning" data-nav-section="shop"><?= $slide['button_text']; ?></a></p>
+                <p class="sub-heading"><?= $slide['content']; ?></p><p><a href="<?= $slide['link_url'] ?? ''; ?>" class="btn btn-warning" data-nav-section="shop"><?= $slide['button_text']; ?></a></p>
               </div>
             </div>
           </div>

@@ -59,7 +59,7 @@ function find_lat_lng($address)
 	} else {
 		foreach ($xml->Response as $response) {
 			foreach ($response->Placemark as $place) {
-				list($longitude, $latitude) = split(',', $place->Point->coordinates);
+				list($longitude, $latitude) = explode(',', (string) $place->Point->coordinates, 2);
 				return array('longitude' => $longitude, 'latitude' => $latitude);
 			}
 		}
@@ -89,7 +89,7 @@ function get_homepage()
 {
 	global $db;
 	
-	$sql = sprintf('SELECT * FROM page WHERE status="ONLINE" ORDER BY position ASC LIMIT 0,1', $url);
+	$sql = 'SELECT * FROM page WHERE status="ONLINE" ORDER BY position ASC LIMIT 0,1';
 	$r = mysqli_query($db, $sql);
 	
 	if (mysqli_num_rows($r) == 0) {

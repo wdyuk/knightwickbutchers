@@ -51,7 +51,7 @@ class AdvancedSimpleImage {
     }
 
     // Load an image through the constructor
-    if(preg_match('/^data:(.*?);/', $image)) {
+    if(is_string($image) && preg_match('/^data:(.*?);/', $image)) {
       $this->fromDataUri($image);
     } elseif($image) {
       $this->fromFile($image);
@@ -62,7 +62,7 @@ class AdvancedSimpleImage {
   // Destroys the image resource
   //
   public function __destruct() {
-    if($this->image !== null && get_resource_type($this->image) === 'gd') {
+    if($this->image !== null && (is_resource($this->image) || (class_exists('GdImage', false) && $this->image instanceof \GdImage))) {
       imagedestroy($this->image);
     }
   }
@@ -927,7 +927,7 @@ class AdvancedSimpleImage {
       $x = $xOffset;
       $y = ($this->getHeight() / 2) - (($boxHeight / 2) - $boxHeight) + $yOffset;
       break;
-    case 'right';
+    case 'right':
       $x = $this->getWidth() - $boxWidth + $xOffset;
       $y = ($this->getHeight() / 2) - (($boxHeight / 2) - $boxHeight) + $yOffset;
       break;
