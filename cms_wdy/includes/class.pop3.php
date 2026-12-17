@@ -246,7 +246,7 @@ class POP3 {
     } else {
       //  Does not work on Windows
       if (substr(PHP_OS, 0, 3) !== 'WIN') {
-        socket_set_timeout($this->pop_conn, $tval, 0);
+        stream_set_timeout($this->pop_conn, $tval, 0);
       }
     }
 

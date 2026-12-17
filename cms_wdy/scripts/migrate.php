@@ -146,7 +146,20 @@ function apply_sql_file(PDO $conn, $file)
                 continue;
             }
 
-            $result = $conn->query($trimmed);
+            try {
+                $result = $conn->query($trimmed);
+            } catch (PDOException $e) {
+                // An older deployment may have completed an ALTER TABLE before
+                // the migration history row was written.  Treat an already
+                // present column as the intended completed state, but do not
+                // suppress any other migration failure.
+                if (is_existing_column_addition($e, $trimmed)) {
+                    echo "Column already exists; treating migration statement as applied.\n";
+                    continue;
+                }
+
+                throw $e;
+            }
 
             if ($result instanceof PDOStatement) {
                 do {
@@ -160,6 +173,15 @@ function apply_sql_file(PDO $conn, $file)
         echo sprintf("Migration failed for %s\n%s\n", basename($file), $e->getMessage());
         exit(1);
     }
+}
+
+function is_existing_column_addition(PDOException $exception, $statement)
+{
+    $driverCode = isset($exception->errorInfo[1]) ? (int) $exception->errorInfo[1] : 0;
+
+    return $exception->getCode() === '42S21'
+        && $driverCode === 1060
+        && preg_match('/^ALTER\s+TABLE\s+.+\s+ADD\s+(?:COLUMN\s+)?/i', ltrim($statement)) === 1;
 }
 
 function split_sql_statements($sql)
