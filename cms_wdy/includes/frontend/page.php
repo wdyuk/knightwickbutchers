@@ -43,16 +43,28 @@ function find_lat_lng($address)
 {
 	$url = sprintf('http://maps.google.com/maps/geo?output=xml&key=%s&q=%s', GOOGLE_MAPS_API_KEY, urlencode($address));
 	
-	$ch = curl_init();
-	curl_setopt($ch, CURLOPT_HEADER, 0);
-	curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-	curl_setopt($ch, CURLOPT_URL, $url);
-	
-	$response = curl_exec($ch);
-	curl_close($ch);
-	
-	$xml = simplexml_load_string($response);
+	if (function_exists('curl_init')) {
+		$ch = curl_init();
+		curl_setopt($ch, CURLOPT_HEADER, 0);
+		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+		curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
+		curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+		curl_setopt($ch, CURLOPT_URL, $url);
+		$response = curl_exec($ch);
+		curl_close($ch);
+	} else {
+		$context = stream_context_create(array('http' => array('timeout' => 10)));
+		$response = @file_get_contents($url, false, $context);
+	}
+
+	if (!is_string($response) || $response === '') {
+		return false;
+	}
+
+	$xml = @simplexml_load_string($response);
+	if ($xml === false) {
+		return false;
+	}
 	
 	if ($xml->Response->Status->code != 200) {
 		return false;

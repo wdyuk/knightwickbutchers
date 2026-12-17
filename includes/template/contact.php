@@ -19,25 +19,41 @@ if (isset($_POST['submit_contact_form'])) :
               'response' => $recaptcha_response,
               'remoteip' => $_SERVER['REMOTE_ADDR']
           );
-        // Make the verification request to Google's reCAPTCHA API
-          $verify = curl_init();
-          curl_setopt($verify, CURLOPT_URL, "https://www.google.com/recaptcha/api/siteverify");
-          curl_setopt($verify, CURLOPT_POST, true);
-          curl_setopt($verify, CURLOPT_POSTFIELDS, http_build_query($data));
-          curl_setopt($verify, CURLOPT_SSL_VERIFYPEER, false);
-          curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
-          $response = curl_exec($verify);
-          
-          $response=json_decode($response,true);
-          if(!$response['success']){
-            $success = 0;
+        // Make the verification request to Google's reCAPTCHA API.  cURL is
+        // preferred, but local PHP installations may not have it enabled.
+          $verificationUrl = 'https://www.google.com/recaptcha/api/siteverify';
+          $verificationPayload = http_build_query($data);
+          $responseBody = false;
+
+          if (function_exists('curl_init')) {
+            $verify = curl_init($verificationUrl);
+            curl_setopt($verify, CURLOPT_POST, true);
+            curl_setopt($verify, CURLOPT_POSTFIELDS, $verificationPayload);
+            curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($verify, CURLOPT_TIMEOUT, 10);
+            $responseBody = curl_exec($verify);
+            curl_close($verify);
+          } else {
+            $context = stream_context_create(array('http' => array(
+              'method' => 'POST',
+              'header' => "Content-Type: application/x-www-form-urlencoded\r\n",
+              'content' => $verificationPayload,
+              'timeout' => 10,
+              'ignore_errors' => true,
+            )));
+            $responseBody = @file_get_contents($verificationUrl, false, $context);
           }
-          else{
-            $success = $response['success'];
-          }
-           
-          $table_insert = table_insert('contact_recaptcha', array('email','score','fail_success'), array('email' => $_POST['contact_email'],'score' => $response['score'], 'fail_success' => $success));
-          if (!$response['success'] || $response['score'] < 0.5) { 
+
+          $response = is_string($responseBody) ? json_decode($responseBody, true) : null;
+          $recaptchaPassed = is_array($response) && !empty($response['success']);
+          $recaptchaScore = is_array($response) && isset($response['score']) ? (float) $response['score'] : 0.0;
+
+          table_insert('contact_recaptcha', array('email', 'score', 'fail_success'), array(
+            'email' => $_POST['contact_email'],
+            'score' => $recaptchaScore,
+            'fail_success' => $recaptchaPassed ? 1 : 0,
+          ));
+          if (!$recaptchaPassed || $recaptchaScore < 0.5) {
             // Adjust score threshold as needed
                 $errors[] = 'Captcha verification failed. Please try again.';
                 $scroll_to_form = true;
