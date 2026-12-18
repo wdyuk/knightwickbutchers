@@ -1,5 +1,29 @@
 <?php //include("includes/template/productbanner.php"); ?> 
-<?php 
+<?php
+  // A missing/partial product record must not leak PHP warnings to visitors.
+  $pageData = isset($pageData) && is_array($pageData) ? $pageData : array();
+  $pageData += array(
+    'id' => 0,
+    'name' => '',
+    'description' => '',
+    'type' => 'item',
+    'stock' => 0,
+    'stock_level' => 0,
+    'max_purchase' => 0,
+    'price' => 0,
+    'price_per_kg' => 0,
+    'weights_grams' => '',
+  );
+  $pageData['id'] = is_numeric($pageData['id']) ? (int) $pageData['id'] : 0;
+  $pageData['name'] = (string) $pageData['name'];
+  $pageData['description'] = (string) $pageData['description'];
+  $pageData['type'] = (string) $pageData['type'];
+  $pageData['stock'] = (int) $pageData['stock'];
+  $pageData['stock_level'] = (int) $pageData['stock_level'];
+  $pageData['max_purchase'] = (int) $pageData['max_purchase'];
+  $pageData['price'] = is_numeric($pageData['price']) ? (float) $pageData['price'] : 0.0;
+  $pageData['price_per_kg'] = is_numeric($pageData['price_per_kg']) ? (float) $pageData['price_per_kg'] : 0.0;
+  $pageData['weights_grams'] = (string) $pageData['weights_grams'];
   $product_description = str_replace('<p>','<p class="text-left">', $pageData['description']);
 ?>
 <section class="probootstrap-section pt-6 pb-6 dark-background hidden-xs">
@@ -13,7 +37,7 @@
     <div class="row">
       <div class="col-md-5 text-center probootstrap-animate">
         <?php $image = get_image('product/' . $pageData['id'] . '');  ?>
-        <?php if (strlen($image) > 0): ?>
+        <?php if (is_string($image) && $image !== ''): ?>
         <img src="<?php echo $image ?>" class="my-20 img-responsive">
         <?php else: ?>
         <img src="/assets/theme/img/placeholder.jpg"  class="my-20 img-responsive">

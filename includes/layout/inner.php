@@ -27,7 +27,7 @@
 		<?= $pageData['content_2'] ?? ''; ?>
 		<?= $pageData['content_3'] ?? ''; ?>
 		<?= $pageData['content_4'] ?? ''; ?>
-			<?php if ($rewriteData['url'] == '/faqs') {
+			<?php if (is_array($rewriteData) && ($rewriteData['url'] ?? '') === '/faqs') {
 				include('includes/template/faqs.php');
 			} ?>
         

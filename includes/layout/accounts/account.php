@@ -6,6 +6,7 @@
 
 if (empty($accountData)) {
 	header('Location: /login');
+	exit;
 };
 
 
@@ -34,8 +35,12 @@ if (isset($_GET['dd-cancelled'])) {
 		echo '<div class="alert alert-success">Your direct debit has been cancelled and your paid membership will not auto-renew.</div>';
 }
 
-$_SESSION['account'] = get_member($accountData['email']);
-$accountData = $_SESSION['account'];
+$accountEmail = sanitize_sql_string((string) ($accountData['email'] ?? ''));
+$refreshedAccount = table_fetch_row('accounts', 'email="' . $accountEmail . '"');
+if (is_array($refreshedAccount)) {
+	$_SESSION['account'] = $refreshedAccount;
+	$accountData = $refreshedAccount;
+}
 
 $address = '<br>';
 if (strlen($accountData['address_line_1']) > 0) { $address .= $accountData['address_line_1'].'<br>';};

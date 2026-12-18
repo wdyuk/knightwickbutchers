@@ -32,7 +32,10 @@ if (isset($_POST['submit_contact_form'])) :
             curl_setopt($verify, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($verify, CURLOPT_TIMEOUT, 10);
             $responseBody = curl_exec($verify);
-            curl_close($verify);
+            // curl_close() is a no-op since PHP 8.0 and deprecated in PHP 8.5.
+            if (PHP_VERSION_ID < 80500) {
+              curl_close($verify);
+            }
           } else {
             $context = stream_context_create(array('http' => array(
               'method' => 'POST',

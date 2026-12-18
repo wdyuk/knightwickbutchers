@@ -224,7 +224,11 @@
                 }
 
                 $response = curl_exec($ch);
-                curl_close($ch);
+                // curl_close() has been a no-op since PHP 8.0 and is
+                // deprecated in PHP 8.5.
+                if (PHP_VERSION_ID < 80500) {
+                    curl_close($ch);
+                }
 
                 return $response;
             }

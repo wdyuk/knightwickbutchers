@@ -51,7 +51,10 @@ function find_lat_lng($address)
 		curl_setopt($ch, CURLOPT_TIMEOUT, 10);
 		curl_setopt($ch, CURLOPT_URL, $url);
 		$response = curl_exec($ch);
-		curl_close($ch);
+		// curl_close() is a no-op since PHP 8.0 and deprecated in PHP 8.5.
+		if (PHP_VERSION_ID < 80500) {
+			curl_close($ch);
+		}
 	} else {
 		$context = stream_context_create(array('http' => array('timeout' => 10)));
 		$response = @file_get_contents($url, false, $context);
